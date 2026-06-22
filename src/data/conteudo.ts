@@ -58,6 +58,8 @@ export interface Projeto {
   diferenciais: Diferencial[];
   /** imagens/renders do projeto */
   renders: Render[];
+  /** imagem usada na faixa "Propostas em Imagem"; se ausente, usa renders[0] */
+  heroComparativo?: string;
   /** rótulo do bloco sem imagens (ex.: "Não apresentou projeto") */
   notaVisualTag?: string;
   /** aviso quando faltam imagens (ex.: empresa não apresentou render) */
@@ -342,6 +344,8 @@ export const projetos: Projeto[] = [
       'Arquitetura que acolhe. Operação e segurança eficientes.',
     ],
     diferenciaisTitulo: 'Conceito',
+    // Faixa "Propostas em Imagem" mantém o hero original (não muda para a V2).
+    heroComparativo: '/img/empresa-e-hero.jpg',
     diferenciais: [
       {
         titulo: 'Acolhimento',
@@ -366,8 +370,8 @@ export const projetos: Projeto[] = [
     ],
     renders: [
       {
-        src: '/img/empresa-e-hero.jpg',
-        alt: 'Render da nova portaria — Empresa E (AERA): chegada ao entardecer com cobertura em madeira e paisagismo.',
+        src: '/img/empresa-e-hero-v2.jpg',
+        alt: 'Render da nova portaria — Empresa E: chegada ao entardecer com cobertura em madeira e paisagismo.',
         legenda: 'Chegada ao entardecer',
       },
       {

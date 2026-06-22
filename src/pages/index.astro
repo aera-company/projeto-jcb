@@ -127,7 +127,7 @@ const projetosReservados = projetos.filter((p) => !p.visivel);
           <header class="projeto-head">
             <span class="projeto-num">{p.numero}</span>
             <div>
-              <p class="projeto-empresa">{p.empresa} · {p.autor}</p>
+              <p class="projeto-empresa">{p.empresa}</p>
               <h3 id={`${p.id}-titulo`} class="projeto-titulo">{p.titulo}</h3>
               <p class="projeto-tag">{p.tagline}</p>
             </div>
@@ -295,7 +295,7 @@ const projetosReservados = projetos.filter((p) => !p.visivel);
           .filter((p) => p.renders.length > 0)
           .map((p) => (
             <a class="hero-card" href={`#${p.id}`}>
-              <img src={img(p.renders[0].src)} alt={`Render-hero — ${p.empresa} (${p.autor}).`} loading="lazy" />
+              <img src={img(p.heroComparativo ?? p.renders[0].src)} alt={`Render-hero — ${p.empresa} (${p.autor}).`} loading="lazy" />
               <span class="hero-card-label">
                 <strong>{p.empresa}</strong>
                 {p.titulo}
