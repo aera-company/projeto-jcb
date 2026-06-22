@@ -198,7 +198,7 @@ export const projetos: Projeto[] = [
     tagline: 'Minimalismo e Integração',
     visivel: true,
     conceito: [
-      'O partido arquitetônico do Nilo Sérgio adota uma linguagem marcadamente horizontal e minimalista, onde a forma segue a função de forma sóbria e harmoniosa.',
+      'O partido arquitetônico adota uma linguagem marcadamente horizontal e minimalista, onde a forma segue a função de forma sóbria e harmoniosa.',
     ],
     destaqueEstetico:
       'Cobertura contínua em marquise de concreto aparente que confere leveza ao conjunto ao mesmo tempo em que define uma barreira física robusta e integrada de forma suave ao paisagismo da calçada.',
@@ -249,7 +249,7 @@ export const projetos: Projeto[] = [
     tagline: 'Contraste Natural e Calor Estético',
     visivel: true,
     conceito: [
-      'O projeto da Samanta foca no conforto térmico, ambiental e na sofisticação por meio de contrastes materiais. A cabine combina concreto claro com elegantes painéis ripados de madeira.',
+      'O projeto foca no conforto térmico, ambiental e na sofisticação por meio de contrastes materiais. A cabine combina concreto claro com elegantes painéis ripados de madeira.',
     ],
     destaqueEstetico:
       'O ripado de madeira suaviza o impacto de uma portaria de concreto, oferecendo um caráter estético mais acolhedor e residencial ao Jardim Clube da Barra, integrado à vegetação.',
