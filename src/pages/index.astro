@@ -1,466 +1,347 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import {
+  site,
+  capa,
+  situacaoAtual,
+  projetos,
+  comparacaoPlastica,
+  matriz,
+  planilha,
+} from "../data/conteudo";
+
 const year = new Date().getFullYear();
+
+// Otimização de imagens (astro:assets): converte os arquivos de src/assets/img
+// para WebP no build e mapeia os caminhos "/img/<arquivo>" usados nos dados.
+const arquivos = import.meta.glob<{ default: ImageMetadata }>(
+  "../assets/img/*.{jpg,jpeg,png}",
+  { eager: true },
+);
+const otimizadas: Record<string, string> = {};
+for (const [caminho, mod] of Object.entries(arquivos)) {
+  const nome = caminho.split("/").pop()!;
+  const out = await getImage({ src: mod.default, format: "webp" });
+  otimizadas["/img/" + nome] = out.src;
+}
+const img = (caminho: string): string => otimizadas[caminho] ?? caminho;
+
+// Projetos com a variável de exibição ligada (conteúdo publicado).
+const projetosVisiveis = projetos.filter((p) => p.visivel);
+// Projetos reservados (ex.: Projeto 05) — exibidos como "em preparação".
+const projetosReservados = projetos.filter((p) => !p.visivel);
 ---
 
-<Layout
-  title="MERUS — Tratamento Físico de Fluidos para Oil & Gas"
-  description="O anel MERUS previne incrustação, corrosão e biofouling em sistemas de fluido industrial e offshore. Sem químicos, sem paradas, sem alteração de processo. Fabricado na Alemanha."
->
-
+<Layout title={site.titulo} description={site.descricao}>
   <!-- ── NAV ── -->
   <header class="nav" id="topo">
     <div class="nav-inner container">
-      <a href="#topo" class="logo" aria-label="MERUS — página inicial">
-        <img src="/merus-logo2.svg" alt="MERUS" width="100" height="48" />
-        <span class="logo-sep" aria-hidden="true"></span>
-        <img src="/gavea-green.png" alt="Gavea Green" class="logo-gavea" width="92" height="48" />
+      <a href="#topo" class="logo" aria-label={`${site.condominio} — início`}>
+        <img src={img("/img/logo-jcb.png")} alt={site.condominio} width="132" height="40" />
       </a>
-      <nav class="nav-links" aria-label="Navegação principal">
-        <a href="#solucao">Solução</a>
-        <a href="#tecnologia">Tecnologia</a>
-        <a href="#aplicacoes">Aplicações</a>
-        <a href="#clientes">Clientes</a>
+      <nav class="nav-links" id="nav-menu" aria-label="Navegação principal">
+        <a href="#situacao">Situação atual</a>
+        <a href="#projetos">Projetos</a>
+        <a href="#comparativo">Comparativo</a>
+        <a href="#planilha">Planilha</a>
       </nav>
-      <a href="#contato" class="btn-nav">Solicitar Avaliação</a>
+      <span class="nav-selo" aria-hidden="true">{site.selo}</span>
+      <button
+        class="nav-toggle"
+        id="nav-toggle"
+        type="button"
+        aria-label="Abrir menu"
+        aria-expanded="false"
+        aria-controls="nav-menu"
+      >
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+      </button>
     </div>
   </header>
 
-  <!-- ── HERO ── -->
-  <div class="video-stage" id="vstage">
-    <div class="video-bg" aria-hidden="true">
-      <video id="bgvideo" src="/video-merus-v3.mp4" muted playsinline preload="auto"></video>
-    </div>
-
-  <section id="hero" aria-labelledby="hero-titulo">
+  <!-- ── HERO / CAPA ── -->
+  <section class="hero" aria-labelledby="hero-titulo">
+    <img class="hero-bg" src={img(capa.imagem)} alt="" aria-hidden="true" fetchpriority="high" />
+    <div class="hero-scrim" aria-hidden="true"></div>
     <div class="container hero-inner">
-
-      <div class="hero-texto">
-        <p class="eyebrow">Fabricado na Alemanha &mdash; Oil &amp; Gas / Industrial</p>
-        <h1 id="hero-titulo">Keeps your pipes clean.</h1>
-        <p class="hero-sub">Tubos livres de incrustações</p>
-        <p class="hero-corpo">
-          Instalado externamente à tubulação, o MERUS Ring transmite oscilações
-          físicas para a água, ajudando a reduzir depósitos, corrosão e biofilme no sistema.
-        </p>
-        <ul class="hero-bullets" role="list">
-          <li>Menos manutenção.</li>
-          <li>Mais eficiência.</li>
-          <li>Maior vida útil.</li>
-        </ul>
-        <div class="hero-acoes">
-          <a href="#contato" class="btn-primario">
-            Solicitar avaliação técnica
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </a>
-        </div>
-        <div class="mig-hero">
-          <img src="/made-in-germany.png" alt="Made in Germany" width="110" height="44" loading="eager" />
-        </div>
-      </div>
-
+      <p class="hero-sobre">{capa.sobretitulo}</p>
+      <h1 id="hero-titulo">{capa.titulo}</h1>
+      <p class="hero-sub">{capa.subtitulo}</p>
+      <p class="hero-rodape">{capa.rodape}</p>
+      <a href="#situacao" class="btn-primario">
+        Ver análise comparativa
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 3v10M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
     </div>
   </section>
 
-  <!-- ── SOLUÇÃO ── -->
-  <section id="solucao" aria-labelledby="sol-titulo">
+  <!-- ── SITUAÇÃO ATUAL ── -->
+  <section id="situacao" class="secao" aria-labelledby="sit-titulo">
     <div class="container">
-      <div class="section-label">01 &mdash; Solução</div>
-      <h2 id="sol-titulo">Menos impacto,<br>mais eficiência.</h2>
-      <div class="sol-layout">
-        <div class="sol-corpo">
-          <p>
-            Tecnologia alemã para tratamento de água, com alta eficiência
-            operacional e menor impacto ambiental.
-          </p>
-        </div>
-        <ul class="sol-bullets" role="list">
-          <li>Sem químicos.</li>
-          <li>Sem consumo de energia.</li>
-          <li>Sem manutenção recorrente.</li>
-          <li>05 anos de duração.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-  </div><!-- /video-stage -->
+      <div class="secao-label">{situacaoAtual.rotulo}</div>
+      <h2 id="sit-titulo">{situacaoAtual.titulo}</h2>
+      <p class="secao-lead">{situacaoAtual.subtitulo}</p>
+      <p class="secao-corpo">{situacaoAtual.introducao}</p>
 
-  <!-- ── FAIXA DE INDICADORES ── -->
-  <section class="faixa-stats" aria-label="Indicadores MERUS">
-    <div class="container faixa-inner">
-      <div class="faixa-item">
-        <span class="faixa-n">70+</span>
-        <span class="faixa-l">Países</span>
-      </div>
-      <span class="faixa-sep" aria-hidden="true"></span>
-      <div class="faixa-item">
-        <span class="faixa-n">25+</span>
-        <span class="faixa-l">Anos em campo</span>
-      </div>
-      <span class="faixa-sep" aria-hidden="true"></span>
-      <div class="faixa-item">
-        <span class="faixa-n">0</span>
-        <span class="faixa-l">Químicos adicionados</span>
-      </div>
-      <span class="faixa-sep" aria-hidden="true"></span>
-      <div class="faixa-item">
-        <span class="faixa-n">90%</span>
-        <span class="faixa-l">Menos incrustações</span>
+      <ul class="vuln-grid" role="list">
+        {situacaoAtual.vulnerabilidades.map((v) => (
+          <li class="vuln-card">
+            <span class="vuln-icone" aria-hidden="true">!</span>
+            <h3>{v.titulo}</h3>
+            <p>{v.texto}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div class="galeria galeria--atual" role="list">
+        {situacaoAtual.fotos.map((f, i) => (
+          <figure class="foto" role="listitem">
+            <img src={img(f.src)} alt={f.alt} loading={i < 2 ? "eager" : "lazy"} />
+            {f.legenda && <figcaption>{f.legenda}</figcaption>}
+          </figure>
+        ))}
       </div>
     </div>
   </section>
 
-  <!-- ── TECNOLOGIA ── -->
-  <section id="tecnologia" aria-labelledby="tec-titulo">
+  <!-- ── PROJETOS ── -->
+  <section id="projetos" class="secao secao--escura" aria-labelledby="proj-titulo">
     <div class="container">
-
-      <div class="tec-top">
-        <div class="tec-texto">
-          <div class="section-label">02 &mdash; A Tecnologia</div>
-          <h2 id="tec-titulo">Como o MERUS funciona</h2>
-          <p>
-            O MERUS Ring é instalado ao redor da tubulação e transmite oscilações
-            físicas para a água através da parede do tubo. Essas oscilações influenciam
-            o comportamento das partículas no fluxo, contribuindo para maior solubilidade
-            e menor formação de depósitos.
-          </p>
-          <div class="tec-destaque">
-            <strong>Instalado na infraestrutura existente</strong>
-            <span>Sem modificação de tubulação, soldagem ou penetração.</span>
-          </div>
-        </div>
-
-        <figure class="tec-video">
-          <video
-            src="/merus-agua.mp4"
-            autoplay loop muted playsinline preload="metadata"
-          ></video>
-        </figure>
-      </div>
-
-      <div class="data-callout" aria-label="Comparativo de taxa de corrosão em campo">
-        <div class="data-grid">
-          <div class="data-block">
-            <span class="data-n">1.03</span>
-            <span class="data-unit">MPY</span>
-            <span class="data-label">Com MERUS</span>
-            <span class="data-sub">Trocador 101-E9A</span>
-          </div>
-          <div class="data-vs" aria-hidden="true">vs</div>
-          <div class="data-block data-block--ruim">
-            <span class="data-n">2.87</span>
-            <span class="data-unit">MPY</span>
-            <span class="data-label">Sem MERUS</span>
-            <span class="data-sub">Trocador 101-E9B</span>
-          </div>
-        </div>
-        <p class="data-note">
-          Mesmo sistema, mesma plataforma, mesmo fluido.
-          Monitoramento de campo por 3 meses. Resultados refletem as condições da instalação monitorada.
-        </p>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ── RESULTADOS (ANTES E DEPOIS) ── -->
-  <section id="resultados" aria-labelledby="res-titulo" class="sec-cinza">
-    <div class="container">
-      <div class="section-label">03 &mdash; Antes e Depois</div>
-      <h2 id="res-titulo">Menos incrustação.<br>Mais eficiência no fluxo.</h2>
-      <p class="section-corpo">
-        A atuação do MERUS contribui para superfícies internas mais limpas,
-        menor acúmulo de depósitos e melhor estabilidade operacional.
+      <div class="secao-label secao-label--claro">As Propostas</div>
+      <h2 id="proj-titulo">Cinco projetos, uma decisão.</h2>
+      <p class="secao-corpo secao-corpo--claro">
+        Cinco propostas analisadas para o retrofit das portarias de acesso —
+        comparando plástica, estética e segurança.
       </p>
+    </div>
 
-      <div class="ba-grid">
+    {projetosVisiveis.map((p) => (
+      <article class="projeto" id={p.id} aria-labelledby={`${p.id}-titulo`}>
+        <div class="container projeto-inner">
+          <header class="projeto-head">
+            <span class="projeto-num">{p.numero}</span>
+            <div>
+              <p class="projeto-empresa">{p.empresa} · {p.autor}</p>
+              <h3 id={`${p.id}-titulo`} class="projeto-titulo">{p.titulo}</h3>
+              <p class="projeto-tag">{p.tagline}</p>
+            </div>
+          </header>
 
-        <div class="ba-card">
-          <div class="ba" style="--pos:50%">
-            <img class="ba-img" src="/heat-enchance-depois.png" alt="Trocador de calor após o MERUS: superfície mais limpa" loading="lazy" width="700" height="525" />
-            <img class="ba-img ba-img--antes" src="/heat-enchance-antes.png" alt="Trocador de calor antes do MERUS: depósitos acumulados" loading="lazy" width="700" height="525" />
-            <span class="ba-tag ba-tag--antes">Antes</span>
-            <span class="ba-tag ba-tag--depois">Depois</span>
-            <div class="ba-line" aria-hidden="true">
-              <span class="ba-grip">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M6 4L2 8l4 4M10 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+          {p.renders.length > 0 ? (
+            <div class="projeto-galeria" data-galeria>
+              <figure class="foto projeto-foto-grande">
+                <button type="button" class="projeto-zoom" data-zoom aria-label="Ampliar imagem em tela cheia">
+                  <img src={img(p.renders[0].src)} alt={p.renders[0].alt} loading="lazy" data-featured-img />
+                  <span class="projeto-zoom-icone" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6.5 1H1v5.5M9.5 15H15V9.5M15 1H9.5M1 9.5V15h5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </button>
+                <figcaption data-featured-cap>{p.renders[0].legenda}</figcaption>
+              </figure>
+              {p.renders.length > 1 && (
+                <div class="projeto-rail" role="list">
+                  {p.renders.map((r, i) => (
+                    <button
+                      type="button"
+                      class:list={["projeto-thumb", { "is-active": i === 0 }]}
+                      role="listitem"
+                      data-src={img(r.src)}
+                      data-alt={r.alt}
+                      data-legenda={r.legenda ?? ""}
+                      aria-label={r.legenda ?? `Imagem ${i + 1}`}
+                    >
+                      <img src={img(r.src)} alt={r.alt} loading="lazy" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div class="preparacao preparacao--larga" role="status">
+              <span class="preparacao-tag">{p.notaVisualTag ?? "Conteúdo em preparação"}</span>
+              <p>{p.notaVisual ?? "Material visual em preparação."}</p>
+            </div>
+          )}
+
+          <div class:list={["projeto-corpo", { "tem-destaque": p.destaqueEstetico }]}>
+            <div class="projeto-conceito">
+              {p.conceito.map((par) => <p>{par}</p>)}
+
+              {p.diferenciais.length > 0 && (
+                <div class="difs">
+                  {p.diferenciaisTitulo && <h4>{p.diferenciaisTitulo}</h4>}
+                  <ul role="list">
+                    {p.diferenciais.map((d) => (
+                      <li>
+                        <strong>{d.titulo}</strong>
+                        <span>{d.texto}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {p.destaqueEstetico && (
+              <aside class="destaque">
+                <span class="destaque-rotulo">Destaque Estético</span>
+                <p>{p.destaqueEstetico}</p>
+              </aside>
+            )}
+          </div>
+        </div>
+      </article>
+    ))}
+
+    {projetosReservados.map((p) => (
+      <article class="projeto projeto--reservado" id={p.id} aria-labelledby={`${p.id}-titulo`}>
+        <div class="container projeto-inner">
+          <header class="projeto-head">
+            <span class="projeto-num">{p.numero}</span>
+            <div>
+              <p class="projeto-empresa">{p.empresa}</p>
+              <h3 id={`${p.id}-titulo`} class="projeto-titulo">Conteúdo em preparação</h3>
+              <p class="projeto-tag">{p.tagline}</p>
+            </div>
+          </header>
+          <div class="preparacao preparacao--larga" role="status">
+            <span class="preparacao-tag">Reservado</span>
+            <p>
+              Espaço preparado para receber a 5ª proposta. Quando o material chegar,
+              basta preenchê-lo no conteúdo e ligar a exibição.
+            </p>
+          </div>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <!-- ── COMPARAÇÃO PLÁSTICA ── -->
+  <section id="comparativo" class="secao" aria-labelledby="comp-titulo">
+    <div class="container">
+      <div class="secao-label">{comparacaoPlastica.rotulo}</div>
+      <h2 id="comp-titulo">{comparacaoPlastica.titulo}</h2>
+      <p class="secao-corpo">{comparacaoPlastica.instrucao}</p>
+
+      <div class="plastica-slider" id="plastica-slider" role="list">
+        {comparacaoPlastica.cards.map((c) => (
+          <article
+            class="flip"
+            role="listitem"
+            tabindex="0"
+            aria-label={`${c.empresa}: ${c.descricao}`}
+          >
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <span class="flip-empresa">{c.empresa}</span>
+                <span class="flip-desc">{c.descricao}</span>
+                <span class="flip-hint">
+                  {c.imagem ? "Ver imagem" : c.semImagem}
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M2 8a6 6 0 0 1 10-4.5M14 8a6 6 0 0 1-10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                    <path d="M12 2v2.5H9.5M4 14v-2.5H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </div>
+              <div class="flip-face flip-back">
+                {c.imagem ? (
+                  <img src={img(c.imagem)} alt={c.alt ?? `${c.empresa} — imagem da proposta`} loading="lazy" />
+                ) : (
+                  <div class="flip-vazio"><span>{c.semImagem}</span></div>
+                )}
+                <span class="flip-back-label">{c.empresa}</span>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <!-- ── MATRIZ DE DECISÃO ── -->
+    <div class="container">
+      <div class="secao-label">{matriz.rotulo}</div>
+      <h2 class="matriz-h">{matriz.titulo}</h2>
+      <div class="tabela-wrap" role="region" aria-label={matriz.titulo} tabindex="0">
+        <table class="matriz">
+          <thead>
+            <tr>{matriz.colunas.map((c) => <th scope="col">{c}</th>)}</tr>
+          </thead>
+          <tbody>
+            {matriz.linhas.map((l) => (
+              <tr class={l.destaque ? "is-destaque" : undefined}>
+                <th scope="row">
+                  {l.empresa}
+                  {l.destaque && <span class="tag-vencedor">Vencedor</span>}
+                </th>
+                {l.celulas.map((cel) => <td>{cel}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── PROPOSTAS EM IMAGEM (HEROS) ── -->
+    <div class="container">
+      <div class="secao-label">Propostas em Imagem</div>
+      <div class="heros-grid">
+        {projetosVisiveis
+          .filter((p) => p.renders.length > 0)
+          .map((p) => (
+            <a class="hero-card" href={`#${p.id}`}>
+              <img src={img(p.renders[0].src)} alt={`Render-hero — ${p.empresa} (${p.autor}).`} loading="lazy" />
+              <span class="hero-card-label">
+                <strong>{p.empresa}</strong>
+                {p.titulo}
               </span>
-            </div>
-            <input class="ba-range" type="range" min="0" max="100" value="50" aria-label="Comparar antes e depois — trocador de calor" />
-          </div>
-          <div class="ba-legendas">
-            <p><strong>Antes</strong> Depósitos acumulados e redução da passagem interna.</p>
-            <p><strong>Depois</strong> Superfície mais limpa e melhor condição de fluxo.</p>
-          </div>
-        </div>
-
-        <div class="ba-card">
-          <div class="ba" style="--pos:50%">
-            <img class="ba-img" src="/corrosao-depois.png" alt="Tubulação após o MERUS: menor acúmulo e corrosão" loading="lazy" width="700" height="525" />
-            <img class="ba-img ba-img--antes" src="/corrosao-antes.png" alt="Tubulação antes do MERUS: corrosão e biofilme" loading="lazy" width="700" height="525" />
-            <span class="ba-tag ba-tag--antes">Antes</span>
-            <span class="ba-tag ba-tag--depois">Depois</span>
-            <div class="ba-line" aria-hidden="true">
-              <span class="ba-grip">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M6 4L2 8l4 4M10 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </span>
-            </div>
-            <input class="ba-range" type="range" min="0" max="100" value="50" aria-label="Comparar antes e depois — corrosão e biofilme" />
-          </div>
-          <div class="ba-legendas">
-            <p><strong>Antes</strong> Corrosão visível e formação de biofilme no sistema.</p>
-            <p><strong>Depois</strong> Menor acúmulo, melhor estabilidade e manutenção reduzida.</p>
-          </div>
-        </div>
-
-        <div class="ba-card">
-          <div class="ba" style="--pos:50%">
-            <img class="ba-img" src="/steam-boiler-depois.png" alt="Caldeira após o MERUS: superfície tratada" loading="lazy" width="700" height="525" />
-            <img class="ba-img ba-img--antes" src="/steam-boiler-antes.png" alt="Caldeira antes do MERUS: incrustação na superfície" loading="lazy" width="700" height="525" />
-            <span class="ba-tag ba-tag--antes">Antes</span>
-            <span class="ba-tag ba-tag--depois">Depois</span>
-            <div class="ba-line" aria-hidden="true">
-              <span class="ba-grip">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M6 4L2 8l4 4M10 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </span>
-            </div>
-            <input class="ba-range" type="range" min="0" max="100" value="50" aria-label="Comparar antes e depois — caldeira a vapor" />
-          </div>
-          <div class="ba-legendas">
-            <p><strong>Antes</strong> Incrustação e perda de eficiência térmica.</p>
-            <p><strong>Depois</strong> Superfície tratada e melhor desempenho operacional.</p>
-          </div>
-        </div>
-
+            </a>
+          ))}
       </div>
-
-      <p class="res-apoio">
-        Mais do que tratar a água, o MERUS ajuda a preservar a eficiência
-        do sistema ao longo do tempo.
-      </p>
-      <p class="res-micro">
-        Resultados podem variar conforme fluido, material, histórico do sistema e condições operacionais.
-      </p>
     </div>
   </section>
 
-  <!-- ── APLICAÇÕES ── -->
-  <section id="aplicacoes" aria-labelledby="ap-titulo">
+  <!-- ── PLANILHA DE PROJETOS ── -->
+  <section id="planilha" class="secao secao--cinza" aria-labelledby="plan-titulo">
     <div class="container">
-      <div class="section-label">04 &mdash; Aplicações</div>
-      <h2 id="ap-titulo">
-        Aplicado em infraestrutura<br>crítica de Oil &amp; Gas.
-      </h2>
-      <p class="section-corpo">
-        O MERUS atua no nível de componente e sistema, endereçando problemas de
-        qualidade de fluidos em toda a cadeia de produção e processamento.
-      </p>
-      <div class="apps-slider" id="apps-slider" role="list">
+      <div class="secao-label">{planilha.rotulo}</div>
+      <h2 id="plan-titulo">{planilha.titulo}</h2>
+      <p class="secao-corpo">{planilha.nota}</p>
 
-        <article class="app-card" style="--card-img:url('/cards/trocadores-de-calor.png')" role="listitem" tabindex="0">
-          <div class="app-card__inner">
-            <div class="app-card__face app-card__front">
-              <span class="app-card__icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="4" y="13" width="32" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><line x1="10" y1="13" x2="10" y2="27" stroke="currentColor" stroke-width="1.5"/><line x1="16" y1="13" x2="16" y2="27" stroke="currentColor" stroke-width="1.5"/><line x1="22" y1="13" x2="22" y2="27" stroke="currentColor" stroke-width="1.5"/><line x1="28" y1="13" x2="28" y2="27" stroke="currentColor" stroke-width="1.5"/><line x1="4" y1="20" x2="2" y2="20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="36" y1="20" x2="38" y2="20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-              <div class="app-card__txt">
-                <h3>Trocadores de Calor</h3>
-                <p>Eficiência térmica preservada, com menos limpeza química.</p>
-              </div>
-              <span class="app-card__flip" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 8a6 6 0 0 1 10-4.5M14 8a6 6 0 0 1-10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12 2v2.5H9.5M4 14v-2.5H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver imagem</span>
-            </div>
-            <div class="app-card__face app-card__back">
-              <div class="app-card__img" aria-hidden="true"></div>
-            </div>
-          </div>
-        </article>
-
-        <article class="app-card" style="--card-img:url('/cards/linhas-de-fluxo-risers.png')" role="listitem" tabindex="0">
-          <div class="app-card__inner">
-            <div class="app-card__face app-card__front">
-              <span class="app-card__icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><line x1="2" y1="17" x2="38" y2="17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="23" x2="38" y2="23" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="16" y="14" width="8" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></span>
-              <div class="app-card__txt">
-                <h3>Linhas de Fluxo e Risers</h3>
-                <p>Menos cera e incrustação em linhas subsea e topside.</p>
-              </div>
-              <span class="app-card__flip" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 8a6 6 0 0 1 10-4.5M14 8a6 6 0 0 1-10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12 2v2.5H9.5M4 14v-2.5H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver imagem</span>
-            </div>
-            <div class="app-card__face app-card__back">
-              <div class="app-card__img" aria-hidden="true"></div>
-            </div>
-          </div>
-        </article>
-
-        <article class="app-card" style="--card-img:url('/cards/separadores.png')" role="listitem" tabindex="0">
-          <div class="app-card__inner">
-            <div class="app-card__face app-card__front">
-              <span class="app-card__icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="6" y="8" width="28" height="24" rx="3" stroke="currentColor" stroke-width="1.5"/><line x1="6" y1="20" x2="34" y2="20" stroke="currentColor" stroke-width="1" opacity="0.45"/><path d="M13 8L13 4 M27 8L27 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M17 32L17 36 M23 32L23 36" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-              <div class="app-card__txt">
-                <h3>Separadores</h3>
-                <p>Melhor separação óleo-água-gás, com menos emulsão.</p>
-              </div>
-              <span class="app-card__flip" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 8a6 6 0 0 1 10-4.5M14 8a6 6 0 0 1-10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12 2v2.5H9.5M4 14v-2.5H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver imagem</span>
-            </div>
-            <div class="app-card__face app-card__back">
-              <div class="app-card__img" aria-hidden="true"></div>
-            </div>
-          </div>
-        </article>
-
-        <article class="app-card" style="--card-img:url('/cards/captacao-agua-mar.png')" role="listitem" tabindex="0">
-          <div class="app-card__inner">
-            <div class="app-card__face app-card__front">
-              <span class="app-card__icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M7 28Q13 20 20 24Q27 28 33 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M7 34Q13 26 20 30Q27 34 33 26" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/><path d="M20 5L20 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M15 10L20 5L25 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <div class="app-card__txt">
-                <h3>Captação de Água do Mar</h3>
-                <p>Controle do crescimento marinho em telas e filtros.</p>
-              </div>
-              <span class="app-card__flip" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 8a6 6 0 0 1 10-4.5M14 8a6 6 0 0 1-10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12 2v2.5H9.5M4 14v-2.5H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver imagem</span>
-            </div>
-            <div class="app-card__face app-card__back">
-              <div class="app-card__img" aria-hidden="true"></div>
-            </div>
-          </div>
-        </article>
-
-        <article class="app-card" style="--card-img:url('/cards/loops-de-resfriamento.png')" role="listitem" tabindex="0">
-          <div class="app-card__inner">
-            <div class="app-card__face app-card__front">
-              <span class="app-card__icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="13" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="20" cy="20" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M20 7L20 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M26 14L22 20L26 26" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <div class="app-card__txt">
-                <h3>Loops de Resfriamento</h3>
-                <p>Troca térmica estável e manutenção mais espaçada.</p>
-              </div>
-              <span class="app-card__flip" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 8a6 6 0 0 1 10-4.5M14 8a6 6 0 0 1-10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12 2v2.5H9.5M4 14v-2.5H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver imagem</span>
-            </div>
-            <div class="app-card__face app-card__back">
-              <div class="app-card__img" aria-hidden="true"></div>
-            </div>
-          </div>
-        </article>
-
-        <article class="app-card" style="--card-img:url('/cards/plataformas-offshore.png')" role="listitem" tabindex="0">
-          <div class="app-card__inner">
-            <div class="app-card__face app-card__front">
-              <span class="app-card__icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="10" y="14" width="20" height="14" rx="1" stroke="currentColor" stroke-width="1.5"/><line x1="14" y1="14" x2="14" y2="9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="26" y1="14" x2="26" y2="9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="10" y1="28" x2="6" y2="35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="30" y1="28" x2="34" y2="35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="20" y1="28" x2="20" y2="35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="3" y1="35" x2="37" y2="35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-              <div class="app-card__txt">
-                <h3>Plataformas Offshore</h3>
-                <p>Sistema completo tratado, sem logística química.</p>
-              </div>
-              <span class="app-card__flip" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 8a6 6 0 0 1 10-4.5M14 8a6 6 0 0 1-10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12 2v2.5H9.5M4 14v-2.5H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver imagem</span>
-            </div>
-            <div class="app-card__face app-card__back">
-              <div class="app-card__img" aria-hidden="true"></div>
-            </div>
-          </div>
-        </article>
-
-        <article class="app-card" style="--card-img:url('/cards/agua-produzida.png')" role="listitem" tabindex="0">
-          <div class="app-card__inner">
-            <div class="app-card__face app-card__front">
-              <span class="app-card__icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="6" y="13" width="28" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M14 13L14 7L22 7L22 13" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><line x1="6" y1="22" x2="34" y2="22" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" opacity="0.4"/><circle cx="20" cy="27" r="2" stroke="currentColor" stroke-width="1.2"/></svg></span>
-              <div class="app-card__txt">
-                <h3>Água Produzida</h3>
-                <p>Menos incrustação e biofouling em reinjeção e descarte.</p>
-              </div>
-              <span class="app-card__flip" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 8a6 6 0 0 1 10-4.5M14 8a6 6 0 0 1-10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12 2v2.5H9.5M4 14v-2.5H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver imagem</span>
-            </div>
-            <div class="app-card__face app-card__back">
-              <div class="app-card__img" aria-hidden="true"></div>
-            </div>
-          </div>
-        </article>
-
-        <article class="app-card" style="--card-img:url('/cards/bombas-compressores.png')" role="listitem" tabindex="0">
-          <div class="app-card__inner">
-            <div class="app-card__face app-card__front">
-              <span class="app-card__icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="22" r="10" stroke="currentColor" stroke-width="1.5"/><line x1="20" y1="12" x2="20" y2="7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M16 17L20 22L24 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="22" r="3" stroke="currentColor" stroke-width="1.5"/></svg></span>
-              <div class="app-card__txt">
-                <h3>Bombas e Compressores</h3>
-                <p>Proteção de internos e menos resistência hidráulica.</p>
-              </div>
-              <span class="app-card__flip" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 8a6 6 0 0 1 10-4.5M14 8a6 6 0 0 1-10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12 2v2.5H9.5M4 14v-2.5H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver imagem</span>
-            </div>
-            <div class="app-card__face app-card__back">
-              <div class="app-card__img" aria-hidden="true"></div>
-            </div>
-          </div>
-        </article>
-
+      <div class="tabela-wrap" role="region" aria-label={planilha.titulo} tabindex="0">
+        <table class="planilha">
+          <thead>
+            <tr>
+              <th scope="col" class="col-item">Item</th>
+              <th scope="col">Disciplina / Entregável</th>
+              <th scope="col" class="col-unid">Unid.</th>
+              <th scope="col" class="col-valor">Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            {planilha.grupos.map((g) => (
+              <>
+                <tr class="grupo">
+                  <th scope="rowgroup" colspan="4">{g.disciplina}</th>
+                </tr>
+                {g.itens.map((it) => (
+                  <tr>
+                    <td class="col-item">{it.item}</td>
+                    <td>{it.entregavel}</td>
+                    <td class="col-unid">{it.unid || "—"}</td>
+                    <td class="col-valor"><span class="em-prep">Em preparação</span></td>
+                  </tr>
+                ))}
+              </>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </div>
-  </section>
-
-  <!-- ── CASE: ARABIA I ── -->
-  <section id="case-arabia" aria-labelledby="case-titulo" class="sec-cinza">
-    <div class="case-media" aria-hidden="true">
-      <video src="/arabia-i.mp4" autoplay loop muted playsinline preload="metadata"></video>
-    </div>
-    <div class="container case-inner">
-      <div class="case-texto">
-        <div class="section-label">05 &mdash; Em Operação</div>
-        <h2 id="case-titulo">Cliente internacional<br>em operação no Brasil</h2>
-        <p class="case-sub">Jackup &middot; Borr Drilling &middot; Arabia I</p>
-        <p class="case-contrato">Contrato Petrobras</p>
-
-        <ul class="case-specs" role="list">
-          <li><span class="spec-nome">Deep well risers</span><span class="spec-tag">MERUS Chain</span></li>
-          <li><span class="spec-nome">Raw water pump</span><span class="spec-tag">MERUS Chain</span></li>
-          <li><span class="spec-nome">Brake resistors</span><span class="spec-tag">MERUS Ring</span></li>
-          <li><span class="spec-nome">Engine inlet</span><span class="spec-tag">MERUS Ring</span></li>
-          <li><span class="spec-nome">Compressors</span><span class="spec-tag">MERUS Ring</span></li>
-          <li><span class="spec-nome">Main chiller unit</span><span class="spec-tag">MERUS Ring</span></li>
-          <li><span class="spec-nome">Fire fighting lines</span><span class="spec-tag">MERUS Ring</span></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── CLIENTES ── -->
-  <section id="clientes" aria-labelledby="cl-titulo">
-    <div class="container">
-      <div class="section-label">06 &mdash; Histórico em Campo</div>
-      <h2 id="cl-titulo">
-        Validado por operadoras<br>que não aceitam promessas.
-      </h2>
-      <p class="section-corpo">
-        Mais de 25 anos de instalações documentadas em plataformas offshore, FPSOs,
-        refinarias e plantas industriais.
-      </p>
-
-      <div class="logos-marquee" aria-label="Operadoras que utilizam MERUS">
-        <div class="logos-viewport">
-          <div class="logos-group">
-            <img src="/logos/aramco.png" alt="Saudi Aramco" loading="lazy" />
-            <img src="/logos/adnoc.png" alt="ADNOC" loading="lazy" />
-            <img src="/logos/shell.png" alt="Shell" loading="lazy" />
-            <img src="/logos/transocean.png" alt="Transocean" loading="lazy" />
-            <img src="/logos/wintershall.png" alt="Wintershall" loading="lazy" />
-            <img src="/logos/petrobras.png" alt="Petrobras" loading="lazy" />
-            <img src="/logos/pertamina.png" alt="Pertamina" loading="lazy" />
-          </div>
-          <div class="logos-group" aria-hidden="true">
-            <img src="/logos/aramco.png" alt="" loading="lazy" />
-            <img src="/logos/adnoc.png" alt="" loading="lazy" />
-            <img src="/logos/shell.png" alt="" loading="lazy" />
-            <img src="/logos/transocean.png" alt="" loading="lazy" />
-            <img src="/logos/wintershall.png" alt="" loading="lazy" />
-            <img src="/logos/petrobras.png" alt="" loading="lazy" />
-            <img src="/logos/pertamina.png" alt="" loading="lazy" />
-          </div>
-        </div>
-      </div>
-
-      <p class="cl-nota">
-        Referências disponíveis mediante solicitação sob NDA. Dados de campo e relatórios
-        de inspeção compartilhados durante avaliação técnica.
-      </p>
     </div>
   </section>
 
@@ -468,138 +349,137 @@ const year = new Date().getFullYear();
   <footer class="footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <div class="footer-logos">
-          <img src="/merus-logo2.svg" alt="MERUS" width="100" height="48" class="footer-logo" />
-          <span class="footer-logo-sep" aria-hidden="true"></span>
-          <img src="/gavea-green-bco.png" alt="Gavea Green" class="footer-logo-gavea" />
-        </div>
-        <p>Tratamento físico de fluidos.<br>Fabricado na Alemanha desde 1995.</p>
+        <img src={img("/img/logo-jcb.png")} alt={site.condominio} width="150" height="46" />
+        <p>
+          Retrofit das Portarias de Acesso<br />
+          Conceitos &amp; Arquitetura — {site.ano}
+        </p>
       </div>
       <nav class="footer-links" aria-label="Navegação do rodapé">
-        <a href="#solucao">Solução</a>
-        <a href="#tecnologia">Tecnologia</a>
-        <a href="#aplicacoes">Aplicações</a>
-        <a href="#clientes">Clientes</a>
+        <a href="#situacao">Situação atual</a>
+        <a href="#projetos">Projetos</a>
+        <a href="#comparativo">Comparativo</a>
+        <a href="#planilha">Planilha</a>
       </nav>
       <div class="footer-legal">
-        <p>&copy; {year} MERUS Annex GmbH &mdash; Stuttgart, Alemanha</p>
-        <p class="demo-tag">Página demonstrativa — não para uso comercial</p>
+        <p>{site.selo}</p>
+        <p>&copy; {year} {site.condominio}</p>
+        <p class="footer-nota">Documento interno de análise comparativa.</p>
       </div>
     </div>
   </footer>
 
-  <!-- Vídeo travado: scrub 1:1 no scroll (frente ao descer, reverse ao subir) -->
+  <!-- Lightbox leve (aprimoramento progressivo) -->
+  <dialog class="lightbox" id="lightbox" aria-label="Imagem ampliada">
+    <button class="lightbox-fechar" type="button" aria-label="Fechar">&times;</button>
+    <img id="lightbox-img" src="" alt="" />
+  </dialog>
+
   <script is:inline>
     (function () {
-      var stage = document.getElementById('vstage');
-      var video = document.getElementById('bgvideo');
-      if (!stage || !video) return;
-
-      var prefersReduced =
-        window.matchMedia &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      var duration = 0;
-      var ticking = false;
-
-      function update() {
-        ticking = false;
-        if (!duration) return;
-        var rect = stage.getBoundingClientRect();
-        var total = stage.offsetHeight - window.innerHeight;
-        if (total <= 0) return;
-        var progress = Math.min(1, Math.max(0, -rect.top / total));
-        var t = progress * duration;
-        if (Math.abs(video.currentTime - t) > 1 / 60) {
-          try { video.currentTime = t; } catch (e) {}
-        }
-      }
-
+      // Header com sombra ao rolar
+      var nav = document.getElementById("topo");
       function onScroll() {
-        if (!ticking) {
-          ticking = true;
-          requestAnimationFrame(update);
+        if (window.scrollY > 8) nav.classList.add("is-scrolled");
+        else nav.classList.remove("is-scrolled");
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+
+      // Menu mobile (hambúrguer)
+      var toggle = document.getElementById("nav-toggle");
+      var menu = document.getElementById("nav-menu");
+      if (toggle && menu) {
+        function fecharMenu() {
+          nav.classList.remove("is-open");
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.setAttribute("aria-label", "Abrir menu");
         }
+        toggle.addEventListener("click", function () {
+          var aberto = nav.classList.toggle("is-open");
+          toggle.setAttribute("aria-expanded", aberto ? "true" : "false");
+          toggle.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
+        });
+        menu.querySelectorAll("a").forEach(function (a) {
+          a.addEventListener("click", fecharMenu);
+        });
       }
 
-      function ready() {
-        duration = video.duration || 0;
-        video.pause();
-        update();
-        if (prefersReduced) return;
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll, { passive: true });
+      // Lightbox: abre em tela cheia
+      var dlg = document.getElementById("lightbox");
+      var img = document.getElementById("lightbox-img");
+      var temLightbox = dlg && typeof dlg.showModal === "function";
+      function abrirLightbox(src, alt) {
+        if (!temLightbox) return;
+        img.src = src;
+        img.alt = alt || "";
+        dlg.showModal();
+      }
+      if (temLightbox) {
+        // Fotos da situação atual ampliam ao clicar
+        document.querySelectorAll(".galeria .foto img").forEach(function (el) {
+          el.style.cursor = "zoom-in";
+          el.addEventListener("click", function () {
+            abrirLightbox(el.currentSrc || el.src, el.alt);
+          });
+        });
+        dlg.addEventListener("click", function (e) {
+          if (e.target === dlg || e.target.classList.contains("lightbox-fechar"))
+            dlg.close();
+        });
       }
 
-      if (video.readyState >= 1) {
-        ready();
-      } else {
-        video.addEventListener('loadedmetadata', ready, { once: true });
-      }
-    })();
-  </script>
-
-  <!-- Slider comparativo antes/depois -->
-  <script is:inline>
-    (function () {
-      var sliders = document.querySelectorAll('.ba-range');
-      for (var i = 0; i < sliders.length; i++) {
-        (function (range) {
-          var ba = range.closest('.ba');
-          if (!ba) return;
-          function update() { ba.style.setProperty('--pos', range.value + '%'); }
-          range.addEventListener('input', update);
-          update();
-        })(sliders[i]);
-      }
-    })();
-  </script>
-
-  <!-- Slider de aplicações: arrastar para rolar -->
-  <script is:inline>
-    (function () {
-      var slider = document.getElementById('apps-slider');
-      if (!slider) return;
-      var down = false, moved = false, startX = 0, startLeft = 0;
-
-      slider.addEventListener('pointerdown', function (e) {
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (e.pointerType !== 'mouse') return; // toque usa scroll nativo
-        down = true; moved = false;
-        startX = e.clientX; startLeft = slider.scrollLeft;
-        slider.classList.add('is-dragging');
-        try { slider.setPointerCapture(e.pointerId); } catch (err) {}
+      // Galeria dos projetos: miniatura → destaque; destaque → tela cheia
+      document.querySelectorAll("[data-galeria]").forEach(function (gal) {
+        var featImg = gal.querySelector("[data-featured-img]");
+        var featCap = gal.querySelector("[data-featured-cap]");
+        var thumbs = gal.querySelectorAll(".projeto-thumb");
+        thumbs.forEach(function (t) {
+          t.addEventListener("click", function () {
+            featImg.src = t.dataset.src;
+            featImg.alt = t.dataset.alt || "";
+            if (featCap) featCap.textContent = t.dataset.legenda || "";
+            thumbs.forEach(function (x) {
+              x.classList.remove("is-active");
+              x.setAttribute("aria-pressed", "false");
+            });
+            t.classList.add("is-active");
+            t.setAttribute("aria-pressed", "true");
+          });
+        });
+        var zoom = gal.querySelector("[data-zoom]");
+        if (zoom)
+          zoom.addEventListener("click", function () {
+            abrirLightbox(featImg.currentSrc || featImg.src, featImg.alt);
+          });
       });
 
-      slider.addEventListener('pointermove', function (e) {
-        if (!down) return;
-        var dx = e.clientX - startX;
-        if (Math.abs(dx) > 4) moved = true;
-        slider.scrollLeft = startLeft - dx;
-      });
-
-      function end(e) {
-        if (!down) return;
-        down = false;
-        slider.classList.remove('is-dragging');
-        try { slider.releasePointerCapture(e.pointerId); } catch (err) {}
+      // Comparação plástica: cards que viram (toque/clique/teclado) + roda do
+      // mouse rolando na horizontal. No desktop o hover já vira via CSS.
+      var slider = document.getElementById("plastica-slider");
+      if (slider) {
+        slider.querySelectorAll(".flip").forEach(function (card) {
+          card.addEventListener("click", function () {
+            card.classList.toggle("is-flipped");
+          });
+          card.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              card.classList.toggle("is-flipped");
+            }
+          });
+        });
+        slider.addEventListener(
+          "wheel",
+          function (e) {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+              slider.scrollLeft += e.deltaY;
+              e.preventDefault();
+            }
+          },
+          { passive: false }
+        );
       }
-      slider.addEventListener('pointerup', end);
-      slider.addEventListener('pointercancel', end);
-
-      // evita que o clique no botão dispare logo após um arraste
-      slider.addEventListener('click', function (e) {
-        if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
-      }, true);
-
-      // roda do mouse vertical -> rola na horizontal
-      slider.addEventListener('wheel', function (e) {
-        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-          slider.scrollLeft += e.deltaY;
-          e.preventDefault();
-        }
-      }, { passive: false });
     })();
   </script>
-
 </Layout>

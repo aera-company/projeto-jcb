@@ -25,6 +25,13 @@ const canonical = Astro.site
 
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    <meta name="theme-color" content="#14532d" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:image" content="/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
